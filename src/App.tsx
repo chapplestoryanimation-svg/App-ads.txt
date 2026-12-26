@@ -100,6 +100,9 @@ export default function App() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [newLineInput, setNewLineInput] = useState<string>('');
   const [showEditor, setShowEditor] = useState<boolean>(false);
+  const [githubUsername, setGithubUsername] = useState<string>(
+    'chapplestoryanimation-svg'
+  );
 
   const parsedEntries = useMemo(() => {
     return content
@@ -111,9 +114,17 @@ export default function App() {
 
   const invalidCount = parsedEntries.filter((entry) => !entry.valid).length;
   const isModified = content.trim() !== DEFAULT_RECORD;
-  const siteOrigin =
-    typeof window !== 'undefined' ? window.location.origin : '';
-  const adsTxtUrl = siteOrigin ? `${siteOrigin}/app-ads.txt` : '/app-ads.txt';
+  const cleanUsername = githubUsername
+    .trim()
+    .toLowerCase()
+    .replace(/^@/, '')
+    .replace(/\.github\.io$/i, '')
+    .replace(/[^a-z0-9-]/g, '');
+  const githubRepoName = cleanUsername
+    ? `${cleanUsername}.github.io`
+    : 'username.github.io';
+  const githubSiteUrl = `https://${githubRepoName}`;
+  const githubAdsTxtUrl = `${githubSiteUrl}/app-ads.txt`;
 
   const handleCopy = async (text: string, key: string) => {
     try {
@@ -500,15 +511,15 @@ export default function App() {
           <ol className="mt-6 grid gap-6 md:grid-cols-3">
             <li className="border-t border-slate-200 pt-4">
               <p className="text-sm font-semibold text-slate-900">
-                01. Push to your repository
+                01. Create root repository
               </p>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Sync this project to a public GitHub repo such as{' '}
+                Push this project to a public GitHub repo named{' '}
                 <span className="font-mono text-slate-900">
-                  username.github.io
+                  {githubRepoName}
                 </span>{' '}
                 so <span className="font-mono text-slate-900">app-ads.txt</span>{' '}
-                is at the root.
+                sits at the root.
               </p>
             </li>
             <li className="border-t border-slate-200 pt-4">
@@ -516,70 +527,116 @@ export default function App() {
                 02. Enable GitHub Pages
               </p>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Open repository Settings, select Pages, choose the{' '}
-                <span className="font-mono text-slate-900">main</span> branch
-                and <span className="font-mono text-slate-900">/ (root)</span>{' '}
-                folder, then save.
+                Open repository Settings → Pages, choose{' '}
+                <span className="font-mono text-slate-900">GitHub Actions</span>{' '}
+                (or <span className="font-mono text-slate-900">main</span> /{' '}
+                <span className="font-mono text-slate-900">root</span>), then
+                save.
               </p>
             </li>
             <li className="border-t border-slate-200 pt-4">
               <p className="text-sm font-semibold text-slate-900">
-                03. Verify in AdMob
+                03. Add to Play Console
               </p>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Confirm{' '}
+                Paste{' '}
                 <span className="font-mono text-slate-900">
-                  https://username.github.io/app-ads.txt
+                  {githubSiteUrl}
                 </span>{' '}
-                loads the record, then list that website in Google Play or App
-                Store.
+                as your app website in Google Play Console and verify{' '}
+                <span className="font-mono text-slate-900">/app-ads.txt</span>{' '}
+                in AdMob.
               </p>
             </li>
           </ol>
 
           <div className="mt-8 border border-slate-200 rounded-xl overflow-hidden bg-white divide-y divide-slate-200">
-            <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-slate-500">
-                  Play Console website URL (current site)
-                </p>
-                <p className="mt-0.5 text-sm font-mono text-slate-900 truncate">
-                  {siteOrigin || 'Publish app to get live URL'}
-                </p>
-              </div>
-              {siteOrigin && (
-                <button
-                  type="button"
-                  onClick={() => handleCopy(siteOrigin, 'origin')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {copiedKey === 'origin' ? (
-                    <>
-                      <Check className="w-4 h-4 text-emerald-700" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-4 h-4" />
-                      <span>Copy URL</span>
-                    </>
-                  )}
-                </button>
-              )}
+            <div className="px-4 py-3.5 bg-slate-50">
+              <label
+                htmlFor="github-username-input"
+                className="block text-xs font-medium text-slate-600 mb-1.5"
+              >
+                Your GitHub username
+              </label>
+              <input
+                id="github-username-input"
+                type="text"
+                value={githubUsername}
+                onChange={(event) => setGithubUsername(event.target.value)}
+                placeholder="your-github-username"
+                spellCheck={false}
+                className="w-full sm:max-w-sm px-3 py-1.5 text-sm font-mono text-slate-900 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-slate-900"
+              />
             </div>
 
             <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-slate-500">
-                  AdMob verification URL
+                  GitHub repository name (must be public)
                 </p>
                 <p className="mt-0.5 text-sm font-mono text-slate-900 truncate">
-                  {adsTxtUrl}
+                  {githubRepoName}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy(adsTxtUrl, 'adsurl')}
+                onClick={() => handleCopy(githubRepoName, 'repo')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedKey === 'repo' ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-700" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy Repo Name</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-500">
+                  Play Console website URL
+                </p>
+                <p className="mt-0.5 text-sm font-mono text-slate-900 truncate">
+                  {githubSiteUrl}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(githubSiteUrl, 'origin')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedKey === 'origin' ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-700" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Copy URL</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-slate-500">
+                  AdMob app-ads.txt URL
+                </p>
+                <p className="mt-0.5 text-sm font-mono text-slate-900 truncate">
+                  {githubAdsTxtUrl}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy(githubAdsTxtUrl, 'adsurl')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {copiedKey === 'adsurl' ? (
@@ -595,38 +652,15 @@ export default function App() {
                 )}
               </button>
             </div>
-
-            <div className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-sm text-slate-600">
-                <span className="font-medium text-slate-900">File name:</span>{' '}
-                <span className="font-mono">app-ads.txt</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy('app-ads.txt', 'filename')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {copiedKey === 'filename' ? (
-                  <>
-                    <Check className="w-4 h-4 text-emerald-700" />
-                    <span>Filename Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4" />
-                    <span>Copy Filename</span>
-                  </>
-                )}
-              </button>
-            </div>
           </div>
 
           <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-            Important for GitHub Pages: use a root user-site repository named{' '}
-            <span className="font-mono text-slate-700">username.github.io</span>{' '}
-            (not a subfolder repo) so Google AdMob finds{' '}
-            <span className="font-mono text-slate-700">/app-ads.txt</span> on
-            the root domain.
+            Both <span className="font-mono text-slate-700">app-ads.txt</span>{' '}
+            at the repository root and{' '}
+            <span className="font-mono text-slate-700">.nojekyll</span> are
+            included, plus a GitHub Pages workflow so{' '}
+            <span className="font-mono text-slate-700">/app-ads.txt</span>{' '}
+            returns the exact plain text record.
           </p>
         </section>
       </main>
